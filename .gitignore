@@ -1,0 +1,12 @@
+/.env
+/.env.local
+/db/*.sqlite3
+/db/*.sqlite3-*
+/storage/
+/tmp/
+/log/
+/node_modules/
+/vendor/bundle/
+/public/assets/
+.DS_Store
+*.rbc
