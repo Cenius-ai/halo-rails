@@ -1,0 +1,5 @@
+require "active_record/schema_dumper"
+
+namespace :db do
+  # Override schema dump to use our migration format
+end

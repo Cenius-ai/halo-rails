@@ -1,0 +1,54 @@
+<% @page_title = "#{@service.name} — Incidents" %>
+
+<div class="mb-8">
+  <%= link_to "← Back to services", admin_services_path, class: "text-sm font-medium", style: "color: var(--color-text-secondary); font-family: var(--font-display);" %>
+  <div class="flex items-center justify-between mt-4">
+    <div>
+      <h1 class="text-2xl md:text-3xl font-bold" style="font-family: var(--font-display);"><%= @service.name %></h1>
+      <p style="color: var(--color-text-secondary);">Incidents for this service.</p>
+    </div>
+    <%= link_to "New Incident", new_admin_service_incident_path(@service), class: "btn btn-primary" %>
+  </div>
+</div>
+
+<% if @incidents.any? %>
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Severity</th>
+          <th>Status</th>
+          <th>Updates</th>
+          <th>Created</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @incidents.each do |incident| %>
+          <tr>
+            <td>
+              <span class="font-medium" style="font-family: var(--font-display);"><%= truncate(incident.title, length: 50) %></span>
+            </td>
+            <td><span class="badge <%= incident.severity_badge_color %>"><%= incident.severity_label %></span></td>
+            <td><span class="badge <%= incident.status_badge_color %>"><%= incident.status_label %></span></td>
+            <td><%= incident.incident_updates.count %></td>
+            <td style="color: var(--color-text-tertiary); font-size: 0.8125rem;"><%= incident.created_at.strftime("%b %d, %Y") %></td>
+            <td>
+              <div class="flex items-center gap-2">
+                <%= link_to "View", admin_incident_path(incident), class: "btn btn-sm btn-secondary" %>
+                <%= link_to "Edit", edit_admin_incident_path(incident), class: "btn btn-sm btn-secondary" %>
+                <%= button_to "Delete", admin_incident_path(incident), method: :delete, data: { turbo_confirm: "Delete this incident?" }, class: "btn btn-sm btn-danger" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="card text-center py-12">
+    <p style="color: var(--color-text-tertiary);">No incidents recorded for this service yet.</p>
+    <%= link_to "Create First Incident", new_admin_service_incident_path(@service), class: "btn btn-primary mt-4" %>
+  </div>
+<% end %>

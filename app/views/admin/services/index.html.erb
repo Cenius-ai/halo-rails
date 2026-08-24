@@ -1,0 +1,49 @@
+<% @page_title = "Services" %>
+
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="text-2xl md:text-3xl font-bold" style="font-family: var(--font-display);">Services</h1>
+    <p style="color: var(--color-text-secondary);">Manage your monitored services.</p>
+  </div>
+  <%= link_to "New Service", new_admin_service_path, class: "btn btn-primary" %>
+</div>
+
+<div class="table-container">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Status</th>
+        <th>Incidents</th>
+        <th>Created</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @services.each do |service| %>
+        <tr>
+          <td>
+            <div>
+              <span class="font-semibold" style="font-family: var(--font-display);"><%= service.name %></span>
+              <% if service.description.present? %>
+                <p class="text-xs mt-0.5" style="color: var(--color-text-tertiary);"><%= truncate(service.description, length: 60) %></p>
+              <% end %>
+            </div>
+          </td>
+          <td><span class="badge <%= status_badge_class(service.current_status) %>"><%= service.status_label %></span></td>
+          <td>
+            <%= link_to service.incidents.count, admin_service_incidents_path(service), class: "font-semibold", style: "color: var(--color-accent); font-family: var(--font-display);" %>
+          </td>
+          <td style="color: var(--color-text-tertiary); font-size: 0.8125rem;"><%= service.created_at.strftime("%b %d, %Y") %></td>
+          <td>
+            <div class="flex items-center gap-2">
+              <%= link_to "Incidents", admin_service_incidents_path(service), class: "btn btn-sm btn-secondary" %>
+              <%= link_to "Edit", edit_admin_service_path(service), class: "btn btn-sm btn-secondary" %>
+              <%= button_to "Delete", admin_service_path(service), method: :delete, data: { turbo_confirm: "Delete #{service.name}? This will also delete all its incidents and updates." }, class: "btn btn-sm btn-danger" %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

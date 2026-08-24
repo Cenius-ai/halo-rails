@@ -1,0 +1,82 @@
+<% @page_title = @service.name %>
+
+<div class="page-container">
+  <!-- Breadcrumb -->
+  <div class="mb-6">
+    <%= link_to "← All Services", root_path, class: "text-sm font-medium", style: "color: var(--color-text-secondary); font-family: var(--font-display);" %>
+  </div>
+
+  <!-- Service header -->
+  <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-10">
+    <div>
+      <h1 class="text-3xl md:text-4xl font-bold mb-2" style="font-family: var(--font-display);"><%= @service.name %></h1>
+      <% if @service.description.present? %>
+        <p class="text-lg" style="color: var(--color-text-secondary);"><%= @service.description %></p>
+      <% end %>
+    </div>
+    <span class="badge text-sm px-3 py-1.5 <%= status_badge_class(@service.current_status) %>">
+      <%= @service.status_label %>
+    </span>
+  </div>
+
+  <!-- Uptime Chart -->
+  <div class="card mb-10">
+    <h2 class="text-lg font-semibold mb-1" style="font-family: var(--font-display);">90-Day Uptime</h2>
+    <p class="text-sm mb-6" style="color: var(--color-text-secondary);">Daily uptime percentage over the past 90 days</p>
+
+    <% if @uptime_data.any? %>
+      <%= line_chart @uptime_data,
+            min: 90,
+            max: 100,
+            library: {
+              scales: {
+                y: { min: 90, max: 100, ticks: { callback: "function(v) { return v + '%' }" } }
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: "function(ctx) { return ctx.parsed.y.toFixed(2) + '% uptime' }" } }
+              }
+            },
+            colors: ["#c74d36"],
+            height: "300px",
+            points: false,
+            discrete: true %>
+    <% else %>
+      <div class="text-center py-12" style="color: var(--color-text-tertiary);">
+        <p>No uptime data available yet.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Past Incidents -->
+  <div class="card">
+    <h2 class="text-lg font-semibold mb-4" style="font-family: var(--font-display);">Incident History</h2>
+
+    <% if @past_incidents.any? %>
+      <div class="space-y-0">
+        <% @past_incidents.each do |incident| %>
+          <%= link_to incident_path(incident), class: "block py-4 border-t no-underline", style: "border-color: var(--color-border-hairline);" do %>
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="badge <%= incident.status_badge_color %>"><%= incident.status_label %></span>
+                  <span class="badge <%= incident.severity_badge_color %>"><%= incident.severity_label %></span>
+                </div>
+                <p class="font-semibold" style="font-family: var(--font-display);"><%= incident.title %></p>
+                <p class="text-xs mt-1" style="color: var(--color-text-tertiary);">
+                  <%= incident.created_at.strftime("%b %d, %Y at %H:%M UTC") %>
+                  <% if incident.resolved_at %>
+                    &middot; Resolved <%= incident.resolved_at.strftime("%b %d, %Y") %>
+                  <% end %>
+                </p>
+              </div>
+              <span style="color: var(--color-text-tertiary);">→</span>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p style="color: var(--color-text-tertiary);">No past incidents for this service.</p>
+    <% end %>
+  </div>
+</div>

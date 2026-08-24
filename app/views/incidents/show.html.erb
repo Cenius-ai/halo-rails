@@ -1,0 +1,77 @@
+<% @page_title = @incident.title %>
+
+<div class="page-container">
+  <!-- Breadcrumb -->
+  <div class="mb-6">
+    <%= link_to "← All Services", root_path, class: "text-sm font-medium", style: "color: var(--color-text-secondary); font-family: var(--font-display);" %>
+  </div>
+
+  <!-- Incident header -->
+  <div class="mb-10">
+    <div class="flex items-center gap-2 mb-3">
+      <%= link_to @incident.service.name, service_detail_path(@incident.service.slug), class: "text-sm font-medium", style: "color: var(--color-accent); font-family: var(--font-display);" %>
+      <span style="color: var(--color-text-tertiary);">/</span>
+      <span class="text-sm" style="color: var(--color-text-tertiary);">Incident</span>
+    </div>
+
+    <h1 class="text-3xl md:text-4xl font-bold mb-3" style="font-family: var(--font-display);"><%= @incident.title %></h1>
+
+    <div class="flex flex-wrap items-center gap-2 mb-4">
+      <span class="badge <%= @incident.status_badge_color %>"><%= @incident.status_label %></span>
+      <span class="badge <%= @incident.severity_badge_color %>"><%= @incident.severity_label %> severity</span>
+    </div>
+
+    <p class="text-sm" style="color: var(--color-text-tertiary);">
+      Opened <%= @incident.created_at.strftime("%B %d, %Y at %H:%M UTC") %>
+      <% if @incident.resolved_at %>
+        &middot; Resolved <%= @incident.resolved_at.strftime("%B %d, %Y at %H:%M UTC") %>
+      <% end %>
+    </p>
+
+    <% if @incident.description.present? %>
+      <div class="mt-6 card">
+        <p style="color: var(--color-text-secondary); line-height: 1.7;"><%= simple_format(@incident.description) %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Incident Timeline -->
+  <div>
+    <h2 class="text-lg font-semibold mb-6" style="font-family: var(--font-display);">Timeline</h2>
+
+    <% if @incident.incident_updates.any? %>
+      <div class="ml-2">
+        <% @incident.incident_updates.ordered.each do |update| %>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div>
+              <p class="text-xs font-semibold mb-1.5 uppercase tracking-wider" style="color: var(--color-text-tertiary); font-family: var(--font-display);">
+                <%= update.created_at.strftime("%b %d, %Y — %H:%M UTC") %>
+              </p>
+              <div style="line-height: 1.7;"><%= simple_format(update.content) %></div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Resolution note -->
+      <% if @incident.resolved? %>
+        <div class="ml-2 mt-2">
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background-color: var(--color-success);"></div>
+            <div>
+              <p class="text-xs font-semibold mb-1.5 uppercase tracking-wider" style="color: var(--color-text-tertiary); font-family: var(--font-display);">
+                <%= @incident.resolved_at.strftime("%b %d, %Y — %H:%M UTC") %>
+              </p>
+              <p style="color: var(--color-success); font-weight: 600;">This incident has been resolved.</p>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="card text-center py-12">
+        <p style="color: var(--color-text-tertiary);">No updates have been posted yet.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

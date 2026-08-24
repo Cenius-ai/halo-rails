@@ -1,0 +1,48 @@
+<% @page_title = "New Incident — #{@service.name}" %>
+
+<div class="max-w-lg">
+  <div class="mb-8">
+    <%= link_to "← Back to incidents", admin_service_incidents_path(@service), class: "text-sm font-medium", style: "color: var(--color-text-secondary); font-family: var(--font-display);" %>
+    <h1 class="text-2xl md:text-3xl font-bold mt-4" style="font-family: var(--font-display);">New Incident</h1>
+    <p style="color: var(--color-text-secondary);">For <%= @service.name %></p>
+  </div>
+
+  <div class="card">
+    <%= form_with model: [@service, @incident], url: admin_service_incidents_path(@service), local: true do |f| %>
+      <div class="space-y-5">
+        <div>
+          <%= f.label :title, "Incident Title", class: "form-label" %>
+          <%= f.text_field :title, class: "form-input", placeholder: "e.g. Elevated error rates on API", required: true, autofocus: true %>
+          <% if @incident.errors[:title].any? %>
+            <p class="field-error"><%= @incident.errors[:title].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div>
+          <%= f.label :description, "Description", class: "form-label" %>
+          <%= f.text_area :description, class: "form-textarea", placeholder: "Describe what's happening...", rows: 4 %>
+          <% if @incident.errors[:description].any? %>
+            <p class="field-error"><%= @incident.errors[:description].join(", ") %></p>
+          <% end %>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <%= f.label :severity, "Severity", class: "form-label" %>
+            <%= f.select :severity, Incident.severities.keys.map { |k| [k.to_s.humanize, k] }, {}, class: "form-select" %>
+          </div>
+
+          <div>
+            <%= f.label :status, "Status", class: "form-label" %>
+            <%= f.select :status, Incident.statuses.keys.map { |k| [k.to_s.humanize, k] }, {}, class: "form-select" %>
+          </div>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+          <%= f.submit "Create Incident", class: "btn btn-primary" %>
+          <%= link_to "Cancel", admin_service_incidents_path(@service), class: "btn btn-secondary" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

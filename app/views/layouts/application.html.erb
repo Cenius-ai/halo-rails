@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= page_title(@page_title) %></title>
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <!-- Self-hosted fonts — no CDN at runtime -->
+  <% if File.exist?(Rails.root.join("public/fonts/fonts.css")) %>
+    <link rel="stylesheet" href="/fonts/fonts.css">
+  <% end %>
+
+  <!-- System font fallback stack -->
+  <style>
+    :root {
+      --font-display: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body { font-family: var(--font-body); }
+    h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); }
+  </style>
+
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+  <%= yield :head %>
+</head>
+<body class="flex flex-col min-h-screen">
+  <header data-controller="theme">
+    <div class="section">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo / brand -->
+        <div class="flex items-center gap-8">
+          <%= link_to root_path, class: "flex items-center gap-2.5 font-semibold text-lg no-underline", style: "font-family: var(--font-display);" do %>
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-md text-white text-sm font-bold" style="background-color: var(--color-accent);">H</span>
+            <span style="color: var(--color-text);">Halo</span>
+          <% end %>
+
+          <nav class="hidden md:flex items-center gap-6">
+            <%= link_to "Status", root_path, class: "nav-link #{'active' if current_page?(root_path)}" %>
+          </nav>
+        </div>
+
+        <!-- Right side -->
+        <div class="flex items-center gap-3">
+          <!-- Theme toggle -->
+          <button class="theme-toggle" data-action="click->theme#toggle" aria-label="Toggle dark mode" title="Toggle theme">
+            <span data-theme-target="icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </span>
+          </button>
+
+          <!-- Admin link -->
+          <% if logged_in? %>
+            <%= link_to "Admin", admin_dashboard_path, class: "nav-link" %>
+            <%= link_to "Logout", admin_logout_path, data: { turbo_method: :delete }, class: "nav-link" %>
+          <% else %>
+            <%= link_to "Admin", admin_login_path, class: "nav-link" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <%= yield %>
+  </main>
+
+  <footer class="border-t py-8 mt-16" style="border-color: var(--color-border-hairline);">
+    <div class="section text-center">
+      <p style="color: var(--color-text-tertiary); font-size: 0.8125rem; font-family: var(--font-display);">
+        Halo Status &mdash; Service monitoring &amp; incident tracking
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
